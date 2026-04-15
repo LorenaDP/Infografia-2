@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Infografía — El DOM</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f5f5f0;
+    --white: #ffffff;
+    --text: #2d2d2d;
+    --text-light: #6b6b6b;
+    --blue: #2563eb;
+    --blue-light: #dbeafe;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --orange: #ea580c;
+    --orange-light: #ffedd5;
+    --purple: #7c3aed;
+    --purple-light: #ede9fe;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --border: #e0e0da;
+    --code-bg: #1e1e2e;
+    --radius: 10px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Nunito', sans-serif;
+    line-height: 1.6;
+  }
+
+  header {
+    background: var(--white);
+    border-bottom: 2px solid var(--border);
+    padding: 2rem 2rem 1.5rem;
+    text-align: center;
+  }
+  header h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+  header h1 span { color: var(--blue); }
+  header p.sub {
+    color: var(--text-light);
+    font-size: .95rem;
+    margin-top: .3rem;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .5rem .8rem;
+    padding: .8rem 1.5rem;
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    font-size: .78rem;
+    color: var(--text-light);
+  }
+  .meta strong { color: var(--text); }
+
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.8rem 1.2rem 3rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.8rem;
+  }
+
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.6rem 1.8rem;
+  }
+  .section-num {
+    display: inline-block;
+    font-size: .68rem;
+    font-weight: 700;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--blue);
+    background: var(--blue-light);
+    padding: .2rem .6rem;
+    border-radius: 4px;
+    margin-bottom: .6rem;
+  }
+  .card h2 {
+    font-size: 1.25rem;
+    font-weight: 800;
+    margin-bottom: .5rem;
+  }
+  .card > p { color: var(--text-light); font-size: .9rem; margin-bottom: .8rem; }
+
+  .features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: .8rem;
+    margin-top: .6rem;
+  }
+  .feat {
+    display: flex;
+    gap: .6rem;
+    align-items: flex-start;
+    padding: .8rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .feat-emoji { font-size: 1.3rem; flex-shrink: 0; line-height: 1; margin-top: 2px; }
+  .feat h3 { font-size: .88rem; font-weight: 700; margin-bottom: .15rem; }
+  .feat p { font-size: .82rem; color: var(--text-light); margin: 0; }
+
+  .tree-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-top: .6rem;
+    align-items: start;
+  }
+
+  .code-block {
+    background: var(--code-bg);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .code-top {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .5rem .8rem;
+    background: rgba(255,255,255,.06);
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .dots { display: flex; gap: 4px; }
+  .dots i { width: 8px; height: 8px; border-radius: 50%; display: block; }
+  .dots i:nth-child(1) { background: #f87171; }
+  .dots i:nth-child(2) { background: #fbbf24; }
+  .dots i:nth-child(3) { background: #34d399; }
+  .code-top span { font-size: .7rem; color: #94a3b8; font-family: 'Fira Code', monospace; }
+  pre.code {
+    padding: 1rem;
+    font-family: 'Fira Code', monospace;
+    font-size: .78rem;
+    line-height: 1.65;
+    color: #cbd5e1;
+    overflow-x: auto;
+    margin: 0;
+  }
+  .t { color: #f87171; }
+  .a { color: #fbbf24; }
+  .v { color: #34d399; }
+  .x { color: #7c8da6; }
+  .c { color: #475569; font-style: italic; }
+
+  .tree-wrap {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    justify-content: center;
+  }
+  .tree-wrap svg { width: 100%; max-width: 400px; height: auto; }
+  .tree-wrap svg text { font-family: 'Nunito', sans-serif; }
+
+  .tabs {
+    display: flex;
+    gap: .35rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .tbtn {
+    padding: .45rem 1rem;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-light);
+    font-family: 'Nunito', sans-serif;
+    font-size: .82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .tbtn:hover { border-color: var(--blue); color: var(--blue); }
+  .tbtn.on { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .tpanel { display: none; }
+  .tpanel.on { display: block; animation: fadeIn .25s; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .concept-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+  }
+  .concept-grid h3 { font-size: 1rem; font-weight: 700; margin-bottom: .4rem; }
+  .concept-grid p { font-size: .88rem; color: var(--text-light); }
+  .clist {
+    list-style: none;
+    margin-top: .5rem;
+    display: flex;
+    flex-direction: column;
+    gap: .3rem;
+  }
+  .clist li {
+    font-size: .84rem;
+    color: var(--text-light);
+    padding-left: 1rem;
+    position: relative;
+  }
+  .clist li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--blue);
+    font-weight: 700;
+  }
+
+  .playground {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+    margin-top: .6rem;
+  }
+  .preview-area {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.2rem;
+  }
+  .preview-area .label, .btns .label {
+    font-size: .72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    color: var(--text-light);
+    margin-bottom: .8rem;
+  }
+  #demo {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 8px;
+    background: var(--white);
+    border: 2px dashed var(--border);
+    text-align: center;
+    font-weight: 700;
+    font-size: .92rem;
+    color: var(--text);
+    transition: all .3s;
+  }
+  .btns { display: flex; flex-direction: column; gap: .45rem; }
+  .abtn {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+    padding: .55rem .9rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--white);
+    font-family: 'Nunito', sans-serif;
+    font-size: .82rem;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    transition: all .15s;
+    text-align: left;
+  }
+  .abtn:hover { border-color: var(--blue); background: var(--blue-light); }
+  .abtn .ic {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+    font-size: .85rem;
+    flex-shrink: 0;
+  }
+  .abtn code {
+    font-family: 'Fira Code', monospace;
+    font-size: .68rem;
+    color: var(--text-light);
+    display: block;
+    margin-top: 1px;
+  }
+
+  .ev-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .8rem;
+    margin-top: .6rem;
+  }
+  .ev {
+    padding: .9rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .ev:hover { border-color: var(--blue); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+  .ev .emoji { font-size: 1.2rem; margin-bottom: .4rem; }
+  .ev h4 { font-size: .85rem; font-weight: 700; }
+  .ev p { font-size: .78rem; color: var(--text-light); margin: .15rem 0 .4rem; }
+  .ev code {
+    font-family: 'Fira Code', monospace;
+    font-size: .68rem;
+    color: var(--blue);
+    background: var(--blue-light);
+    padding: .1rem .4rem;
+    border-radius: 4px;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+    margin-top: .6rem;
+  }
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .5rem .9rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    text-decoration: none;
+    font-size: .82rem;
+    font-weight: 600;
+    transition: all .15s;
+  }
+  .link:hover { border-color: var(--blue); color: var(--blue); }
+
+  footer {
+    text-align: center;
+    padding: 1.5rem;
+    font-size: .75rem;
+    color: var(--text-light);
+    border-top: 1px solid var(--border);
+    background: var(--white);
+  }
+
+  .overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.35);
+    z-index: 100;
+    place-items: center;
+  }
+  .overlay.show { display: grid; }
+  .modal {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.6rem;
+    max-width: 460px;
+    width: 90%;
+    position: relative;
+    animation: pop .2s ease;
+  }
+  .modal h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: .4rem; }
+  .modal p { font-size: .88rem; color: var(--text-light); }
+  .modal-x {
+    position: absolute;
+    top: .6rem; right: .8rem;
+    background: none;
+    border: none;
+    font-size: 1.2rem;
+    color: var(--text-light);
+    cursor: pointer;
+  }
+  .modal-x:hover { color: var(--text); }
+  @keyframes pop { from { opacity:0; transform:scale(.96); } to { opacity:1; transform:scale(1); } }
+
+  @media (max-width: 700px) {
+    .features, .tree-grid, .concept-grid, .playground { grid-template-columns: 1fr; }
+    .ev-grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 480px) {
+    .ev-grid { grid-template-columns: 1fr; }
+    .meta { flex-direction: column; align-items: center; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>El <span>DOM</span> — Document Object Model</h1>
+  <p class="sub">Cómo el navegador convierte tu HTML en objetos que JavaScript puede manipular</p>
+</header>
+
+<div class="meta">
+  <span>🏫 <strong>CIFP Sectores Industrial y Servicios – La Laboral de Gijón</strong></span>
+  <span>📚 <strong>Curso:</strong> 2º DAW</span>
+  <span>💻 <strong>Materia:</strong> Desarrollo web en entorno cliente</span>
+  <span>👨‍🏫 <strong>Tutor:</strong> Lorena Díaz Peláez</span>
+  <span>📅 <strong>Fecha:</strong> 14/04/2026</span>
+</div>
+
+<main class="container">
+
+  <!-- 1 -->
+  <section class="card">
+    <div class="section-num">01 — ¿Qué es?</div>
+    <h2>¿Qué es el DOM?</h2>
+    <p>El <strong>DOM</strong> es una API del navegador que representa el documento HTML como un <strong>árbol de objetos (nodos)</strong>. Gracias a él, JavaScript puede leer y modificar cualquier parte de la página en tiempo real.</p>
+    <div class="features">
+      <div class="feat">
+        <div class="feat-emoji">🌳</div>
+        <div><h3>Estructura en árbol</h3><p>Cada etiqueta es un nodo con relaciones padre, hijo y hermano.</p></div>
+      </div>
+      <div class="feat">
+        <div class="feat-emoji">🔄</div>
+        <div><h3>Interfaz viva</h3><p>Cambias el DOM → cambia la pantalla. Sin recargar.</p></div>
+      </div>
+      <div class="feat">
+        <div class="feat-emoji">🧩</div>
+        <div><h3>Basado en objetos</h3><p>Cada etiqueta se convierte en un objeto JS con propiedades y métodos.</p></div>
+      </div>
+      <div class="feat">
+        <div class="feat-emoji">🌐</div>
+        <div><h3>Estándar W3C</h3><p>Es un estándar independiente del lenguaje, aunque se usa sobre todo con JS.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="card">
+    <div class="section-num">02 — HTML → Árbol</div>
+    <h2>De HTML a Árbol DOM</h2>
+    <p>El navegador parsea el HTML y genera esta estructura de nodos:</p>
+    <div class="tree-grid">
+      <div class="code-block">
+        <div class="code-top"><div class="dots"><i></i><i></i><i></i></div><span>index.html</span></div>
+        <pre class="code"><span class="t">&lt;html&gt;</span>
+  <span class="t">&lt;head&gt;</span>
+    <span class="t">&lt;title&gt;</span><span class="x">Mi Página</span><span class="t">&lt;/title&gt;</span>
+  <span class="t">&lt;/head&gt;</span>
+  <span class="t">&lt;body&gt;</span>
+    <span class="t">&lt;h1</span> <span class="a">id</span>=<span class="v">"titulo"</span><span class="t">&gt;</span><span class="x">Hola</span><span class="t">&lt;/h1&gt;</span>
+    <span class="t">&lt;p&gt;</span><span class="x">Bienvenido</span><span class="t">&lt;/p&gt;</span>
+    <span class="t">&lt;ul&gt;</span>
+      <span class="t">&lt;li&gt;</span><span class="x">Item 1</span><span class="t">&lt;/li&gt;</span>
+      <span class="t">&lt;li&gt;</span><span class="x">Item 2</span><span class="t">&lt;/li&gt;</span>
+    <span class="t">&lt;/ul&gt;</span>
+  <span class="t">&lt;/body&gt;</span>
+<span class="t">&lt;/html&gt;</span></pre>
+      </div>
+      <div class="tree-wrap">
+        <svg viewBox="0 0 400 360" xmlns="http://www.w3.org/2000/svg">
+          <line x1="200" y1="38" x2="105" y2="88" stroke="#d0d0c8" stroke-width="2"/>
+          <line x1="200" y1="38" x2="295" y2="88" stroke="#d0d0c8" stroke-width="2"/>
+          <line x1="105" y1="108" x2="105" y2="148" stroke="#d0d0c8" stroke-width="2"/>
+          <line x1="295" y1="108" x2="195" y2="148" stroke="#d0d0c8" stroke-width="2"/>
+          <line x1="295" y1="108" x2="295" y2="148" stroke="#d0d0c8" stroke-width="2"/>
+          <line x1="295" y1="108" x2="370" y2="148" stroke="#d0d0c8" stroke-width="2"/>
+          <line x1="370" y1="168" x2="340" y2="218" stroke="#d0d0c8" stroke-width="2"/>
+          <line x1="370" y1="168" x2="390" y2="218" stroke="#d0d0c8" stroke-width="2"/>
+          <line x1="105" y1="168" x2="105" y2="218" stroke="#d0d0c8" stroke-width="1.5" stroke-dasharray="4"/>
+          <line x1="195" y1="168" x2="195" y2="218" stroke="#d0d0c8" stroke-width="1.5" stroke-dasharray="4"/>
+          <line x1="295" y1="168" x2="295" y2="218" stroke="#d0d0c8" stroke-width="1.5" stroke-dasharray="4"/>
+          <line x1="340" y1="238" x2="340" y2="290" stroke="#d0d0c8" stroke-width="1.5" stroke-dasharray="4"/>
+          <line x1="390" y1="238" x2="390" y2="290" stroke="#d0d0c8" stroke-width="1.5" stroke-dasharray="4"/>
+          <rect x="158" y="14" width="84" height="30" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="200" y="34" text-anchor="middle" fill="#2563eb" font-size="12" font-weight="700">html</text>
+          <rect x="65" y="82" width="80" height="28" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+          <text x="105" y="100" text-anchor="middle" fill="#7c3aed" font-size="11" font-weight="700">head</text>
+          <rect x="255" y="82" width="80" height="28" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+          <text x="295" y="100" text-anchor="middle" fill="#7c3aed" font-size="11" font-weight="700">body</text>
+          <rect x="67" y="145" width="76" height="26" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="105" y="162" text-anchor="middle" fill="#16a34a" font-size="10" font-weight="700">title</text>
+          <rect x="157" y="145" width="76" height="26" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="195" y="162" text-anchor="middle" fill="#16a34a" font-size="10" font-weight="700">h1</text>
+          <rect x="257" y="145" width="76" height="26" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="295" y="162" text-anchor="middle" fill="#16a34a" font-size="10" font-weight="700">p</text>
+          <rect x="335" y="145" width="70" height="26" rx="6" fill="#ffedd5" stroke="#ea580c" stroke-width="1.5"/>
+          <text x="370" y="162" text-anchor="middle" fill="#ea580c" font-size="10" font-weight="700">ul</text>
+          <rect x="310" y="216" width="56" height="24" rx="5" fill="#ffedd5" stroke="#ea580c" stroke-width="1.2"/>
+          <text x="338" y="232" text-anchor="middle" fill="#ea580c" font-size="9" font-weight="700">li</text>
+          <rect x="366" y="216" width="56" height="24" rx="5" fill="#ffedd5" stroke="#ea580c" stroke-width="1.2"/>
+          <text x="394" y="232" text-anchor="middle" fill="#ea580c" font-size="9" font-weight="700">li</text>
+          <rect x="65" y="220" width="80" height="20" rx="5" fill="#f5f5f0" stroke="#d0d0c8" stroke-width="1"/>
+          <text x="105" y="234" text-anchor="middle" fill="#6b6b6b" font-size="8.5" font-style="italic">"Mi Página"</text>
+          <rect x="155" y="220" width="80" height="20" rx="5" fill="#f5f5f0" stroke="#d0d0c8" stroke-width="1"/>
+          <text x="195" y="234" text-anchor="middle" fill="#6b6b6b" font-size="8.5" font-style="italic">"Hola"</text>
+          <rect x="255" y="220" width="80" height="20" rx="5" fill="#f5f5f0" stroke="#d0d0c8" stroke-width="1"/>
+          <text x="295" y="234" text-anchor="middle" fill="#6b6b6b" font-size="8.5" font-style="italic">"Bienvenido"</text>
+          <rect x="305" y="290" width="66" height="20" rx="5" fill="#f5f5f0" stroke="#d0d0c8" stroke-width="1"/>
+          <text x="338" y="304" text-anchor="middle" fill="#6b6b6b" font-size="8.5" font-style="italic">"Item 1"</text>
+          <rect x="362" y="290" width="66" height="20" rx="5" fill="#f5f5f0" stroke="#d0d0c8" stroke-width="1"/>
+          <text x="395" y="304" text-anchor="middle" fill="#6b6b6b" font-size="8.5" font-style="italic">"Item 2"</text>
+          <rect x="10" y="330" width="10" height="10" rx="3" fill="#dbeafe" stroke="#2563eb" stroke-width="1"/>
+          <text x="25" y="339" fill="#6b6b6b" font-size="8.5">Raíz</text>
+          <rect x="60" y="330" width="10" height="10" rx="3" fill="#ede9fe" stroke="#7c3aed" stroke-width="1"/>
+          <text x="75" y="339" fill="#6b6b6b" font-size="8.5">Sección</text>
+          <rect x="125" y="330" width="10" height="10" rx="3" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+          <text x="140" y="339" fill="#6b6b6b" font-size="8.5">Elemento</text>
+          <rect x="200" y="330" width="10" height="10" rx="3" fill="#f5f5f0" stroke="#d0d0c8" stroke-width="1"/>
+          <text x="215" y="339" fill="#6b6b6b" font-size="8.5">Nodo texto</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="card">
+    <div class="section-num">03 — Conceptos clave</div>
+    <h2>Conceptos Clave</h2>
+    <div class="tabs">
+      <button class="tbtn on" onclick="tab('nodos',this)">Nodos</button>
+      <button class="tbtn" onclick="tab('elementos',this)">Elementos</button>
+      <button class="tbtn" onclick="tab('eventos',this)">Eventos</button>
+      <button class="tbtn" onclick="tab('manipulacion',this)">Manipulación</button>
+    </div>
+
+    <div class="tpanel on" id="p-nodos">
+      <div class="concept-grid">
+        <div>
+          <h3>🔵 Nodos</h3>
+          <p>Todo en el DOM es un <strong>nodo</strong>. Es la unidad básica del árbol.</p>
+          <ul class="clist">
+            <li><strong>Document (9)</strong> — el documento completo</li>
+            <li><strong>Element (1)</strong> — cada etiqueta HTML</li>
+            <li><strong>Text (3)</strong> — contenido de texto</li>
+            <li><strong>Comment (8)</strong> — comentarios HTML</li>
+            <li><strong>Attribute (2)</strong> — atributos de un elemento</li>
+          </ul>
+        </div>
+        <div class="code-block">
+          <div class="code-top"><div class="dots"><i></i><i></i><i></i></div><span>tipos-nodo.js</span></div>
+          <pre class="code"><span class="c">// Comprobar tipo de nodo</span>
+document.nodeType      <span class="c">// 9</span>
+elemento.nodeType      <span class="c">// 1</span>
+texto.nodeType         <span class="c">// 3</span>
+
+<span class="c">// Navegar por el árbol</span>
+nodo.<span class="a">parentNode</span>
+nodo.<span class="a">childNodes</span>
+nodo.<span class="a">firstChild</span>
+nodo.<span class="a">nextSibling</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="tpanel" id="p-elementos">
+      <div class="concept-grid">
+        <div>
+          <h3>🟢 Elementos</h3>
+          <p>Son los nodos más importantes: representan las <strong>etiquetas HTML</strong>.</p>
+          <ul class="clist">
+            <li><strong>getElementById()</strong> — busca por id</li>
+            <li><strong>querySelector()</strong> — selector CSS</li>
+            <li><strong>querySelectorAll()</strong> — todos los que coincidan</li>
+            <li><strong>getElementsByClassName()</strong> — por clase</li>
+            <li><strong>getElementsByTagName()</strong> — por etiqueta</li>
+          </ul>
+        </div>
+        <div class="code-block">
+          <div class="code-top"><div class="dots"><i></i><i></i><i></i></div><span>seleccionar.js</span></div>
+          <pre class="code"><span class="c">// Seleccionar elementos</span>
+<span class="t">const</span> titulo = document
+  .<span class="a">getElementById</span>(<span class="v">'titulo'</span>);
+
+<span class="t">const</span> parrafo = document
+  .<span class="a">querySelector</span>(<span class="v">'p.intro'</span>);
+
+<span class="t">const</span> items = document
+  .<span class="a">querySelectorAll</span>(<span class="v">'ul > li'</span>);
+
+<span class="c">// Propiedades</span>
+titulo.<span class="a">textContent</span>
+titulo.<span class="a">innerHTML</span>
+titulo.<span class="a">classList</span></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="tpanel" id="p-eventos">
+      <div class="concept-grid">
+        <div>
+          <h3>⚡ Eventos</h3>
+          <p>Acciones del usuario que JavaScript puede <strong>escuchar y responder</strong>.</p>
+          <ul class="clist">
+            <li><strong>addEventListener()</strong> — forma recomendada</li>
+            <li><strong>click</strong> — el usuario hace clic</li>
+            <li><strong>input</strong> — escribe en un campo</li>
+            <li><strong>submit</strong> — envía un formulario</li>
+            <li><strong>Bubbling</strong> — los eventos suben por el DOM</li>
+          </ul>
+        </div>
+        <div class="code-block">
+          <div class="code-top"><div class="dots"><i></i><i></i><i></i></div><span>eventos.js</span></div>
+          <pre class="code"><span class="c">// Escuchar un evento</span>
+<span class="t">const</span> btn = document
+  .<span class="a">querySelector</span>(<span class="v">'#miBoton'</span>);
+
+btn.<span class="a">addEventListener</span>(<span class="v">'click'</span>,
+  (e) => {
+    console.<span class="a">log</span>(<span class="v">'¡Clic!'</span>, e.target);
+  }
+);
+
+<span class="c">// Prevenir default</span>
+form.<span class="a">addEventListener</span>(<span class="v">'submit'</span>,
+  (e) => e.<span class="a">preventDefault</span>()
+);</pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="tpanel" id="p-manipulacion">
+      <div class="concept-grid">
+        <div>
+          <h3>🛠️ Manipulación</h3>
+          <p>Crear, modificar y eliminar elementos <strong>sin recargar la página</strong>.</p>
+          <ul class="clist">
+            <li><strong>createElement()</strong> — crea un elemento nuevo</li>
+            <li><strong>appendChild()</strong> — añade un hijo</li>
+            <li><strong>remove()</strong> — elimina un elemento</li>
+            <li><strong>setAttribute()</strong> — cambia atributos</li>
+            <li><strong>style</strong> — modifica estilos CSS</li>
+          </ul>
+        </div>
+        <div class="code-block">
+          <div class="code-top"><div class="dots"><i></i><i></i><i></i></div><span>manipular.js</span></div>
+          <pre class="code"><span class="c">// Crear y añadir</span>
+<span class="t">const</span> p = document
+  .<span class="a">createElement</span>(<span class="v">'p'</span>);
+p.<span class="a">textContent</span> = <span class="v">'¡Hola!'</span>;
+document.body.<span class="a">appendChild</span>(p);
+
+<span class="c">// Cambiar estilos</span>
+p.style.<span class="a">color</span> = <span class="v">'blue'</span>;
+p.style.<span class="a">fontSize</span> = <span class="v">'1.2rem'</span>;
+
+<span class="c">// Eliminar</span>
+p.<span class="a">remove</span>();</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="card">
+    <div class="section-num">04 — Pruébalo</div>
+    <h2>Manipulación en vivo</h2>
+    <p>Pulsa los botones y mira cómo cambia el elemento en tiempo real:</p>
+    <div class="playground">
+      <div class="preview-area">
+        <div class="label">Vista previa</div>
+        <div id="demo">Soy un elemento del DOM</div>
+      </div>
+      <div class="btns">
+        <div class="label">Acciones</div>
+        <button class="abtn" onclick="act('color')">
+          <div class="ic" style="background:var(--blue-light);">🎨</div>
+          <div>Cambiar fondo <code>el.style.background</code></div>
+        </button>
+        <button class="abtn" onclick="act('text')">
+          <div class="ic" style="background:var(--purple-light);">✏️</div>
+          <div>Cambiar texto <code>el.textContent</code></div>
+        </button>
+        <button class="abtn" onclick="act('size')">
+          <div class="ic" style="background:var(--green-light);">📐</div>
+          <div>Cambiar tamaño <code>el.style.fontSize</code></div>
+        </button>
+        <button class="abtn" onclick="act('border')">
+          <div class="ic" style="background:var(--orange-light);">🔲</div>
+          <div>Cambiar borde <code>el.style.border</code></div>
+        </button>
+        <button class="abtn" onclick="act('reset')">
+          <div class="ic" style="background:var(--red-light);">🔄</div>
+          <div>Restablecer <code>el.removeAttribute('style')</code></div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="card">
+    <div class="section-num">05 — Eventos comunes</div>
+    <h2>Tipos de Eventos</h2>
+    <p>Haz clic en cualquier tarjeta para ver más detalles:</p>
+    <div class="ev-grid">
+      <div class="ev" onclick="info('click','Se dispara cuando el usuario pulsa y suelta el ratón sobre un elemento. Es el evento más utilizado para interacciones básicas.')">
+        <div class="emoji">🖱️</div><h4>click</h4><p>Pulsar sobre un elemento</p><code>addEventListener('click', fn)</code>
+      </div>
+      <div class="ev" onclick="info('input','Se dispara cada vez que cambia el valor de un campo. Perfecto para validación en tiempo real o filtros dinámicos.')">
+        <div class="emoji">⌨️</div><h4>input</h4><p>Escribir en un campo</p><code>addEventListener('input', fn)</code>
+      </div>
+      <div class="ev" onclick="info('mouseover','Se activa cuando el puntero entra en el área de un elemento. Se usa para tooltips, highlights o previsualización.')">
+        <div class="emoji">👆</div><h4>mouseover</h4><p>Ratón sobre un elemento</p><code>addEventListener('mouseover', fn)</code>
+      </div>
+      <div class="ev" onclick="info('submit','Se dispara al enviar un formulario. Con preventDefault() puedes validar los datos antes de hacer el envío real.')">
+        <div class="emoji">📨</div><h4>submit</h4><p>Enviar un formulario</p><code>addEventListener('submit', fn)</code>
+      </div>
+      <div class="ev" onclick="info('keydown','Se activa al presionar una tecla. Útil para atajos de teclado, navegación con flechas o combinaciones de teclas.')">
+        <div class="emoji">🎹</div><h4>keydown</h4><p>Presionar una tecla</p><code>addEventListener('keydown', fn)</code>
+      </div>
+      <div class="ev" onclick="info('DOMContentLoaded','Se dispara cuando el HTML está completamente parseado (sin esperar a imágenes o CSS). Es el momento ideal para inicializar tu JS.')">
+        <div class="emoji">📄</div><h4>DOMContentLoaded</h4><p>DOM listo para usar</p><code>addEventListener('DOMContent…', fn)</code>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="card">
+    <div class="section-num">06 — Recursos</div>
+    <h2>Para seguir aprendiendo</h2>
+    <div class="links">
+      <a href="https://developer.mozilla.org/es/docs/Web/API/Document_Object_Model" target="_blank" rel="noopener" class="link">📘 MDN — DOM</a>
+      <a href="https://javascript.info/document" target="_blank" rel="noopener" class="link">📗 JavaScript.info</a>
+      <a href="https://www.w3schools.com/js/js_htmldom.asp" target="_blank" rel="noopener" class="link">📙 W3Schools — DOM</a>
+      <a href="https://eloquentjavascript.net/14_dom.html" target="_blank" rel="noopener" class="link">📕 Eloquent JS — Cap. 14</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  CIFP Sectores Industrial y Servicios – La Laboral de Gijón · 2º DAW · Desarrollo web en entorno cliente · Abril 2026
+</footer>
+
+<div class="overlay" id="ov" onclick="closeM(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <button class="modal-x" onclick="document.getElementById('ov').classList.remove('show')">&times;</button>
+    <h3 id="m-t"></h3>
+    <p id="m-b"></p>
+  </div>
+</div>
+
+<script>
+  function tab(id, el) {
+    document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('on'));
+    document.querySelectorAll('.tpanel').forEach(p => p.classList.remove('on'));
+    el.classList.add('on');
+    document.getElementById('p-' + id).classList.add('on');
+  }
+
+  const bgs = ['#dbeafe','#dcfce7','#ede9fe','#ffedd5','#fee2e2'];
+  const txts = ['¡Texto cambiado!','DOM en acción 🚀','JavaScript mola 💡','¡Funciona!','Nuevo contenido ✨'];
+  const szs = ['1.3rem','1.6rem','0.8rem','1.1rem','2rem'];
+  const bds = ['3px solid #2563eb','3px dashed #7c3aed','3px dotted #16a34a','3px double #ea580c','3px solid #dc2626'];
+  let ci=0,ti=0,si=0,bi=0;
+  function act(t) {
+    const d = document.getElementById('demo');
+    if (t==='color') d.style.background = bgs[ci++%bgs.length];
+    else if (t==='text') d.textContent = txts[ti++%txts.length];
+    else if (t==='size') d.style.fontSize = szs[si++%szs.length];
+    else if (t==='border') d.style.border = bds[bi++%bds.length];
+    else { d.removeAttribute('style'); d.textContent='Soy un elemento del DOM'; ci=ti=si=bi=0; }
+  }
+
+  function info(t, b) {
+    document.getElementById('m-t').textContent = 'Evento: ' + t;
+    document.getElementById('m-b').textContent = b;
+    document.getElementById('ov').classList.add('show');
+  }
+  function closeM(e) { if(e.target===e.currentTarget) e.target.classList.remove('show'); }
+  document.addEventListener('keydown', e => { if(e.key==='Escape') document.getElementById('ov').classList.remove('show'); });
+</script>
+</body>
+</html>
